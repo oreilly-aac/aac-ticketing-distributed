@@ -1,0 +1,93 @@
+# Sysops Squad D umbrella chart. Everything a subchart needs is wired here through `global`, so
+# `helm install` alone brings up a working system: no post-install patching.
+
+global:
+  image:
+    # Registry prefix for every application image. Empty means a registry-less local tag such
+    # as local/assignment-service:latest, built locally and loaded into the cluster.
+    # Set it to push and pull from a registry, for example "localhost:5001" or "ghcr.io/you".
+    registry: ""
+    # One plain tag shared by all application images. Prefer a fresh tag per build over
+    # :latest whenever a rebuild must actually take effect under IfNotPresent.
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  ui:
+    # dark or light. The nginx container exposes it to the page; the header toggle and
+    # ?theme=light override it per browser and per page load.
+    theme: dark
+
+  # The two domain databases. The host names are the Services the db subcharts create; each
+  # database has its own role and password, so a service pointed at the other domain's database
+  # cannot log in and fails readiness.
+  databases:
+    customer:
+      host: customer-db
+      port: 5432
+      name: customer
+      user: customer
+      password: customer-pw
+    ticketing:
+      host: ticketing-db
+      port: 5432
+      name: ticketing
+      user: ticketing
+      password: ticketing-pw
+
+  # Shared infrastructure, not a domain database: it carries the saga's messages.
+  broker:
+    host: rabbitmq
+    port: 5672
+    user: sysops
+    password: sysops
+
+  istio:
+    # Adds proxy.istio.io/config holdApplicationUntilProxyStarts so a service does not try to
+    # reach its database before the sidecar is ready. Harmless without Istio.
+    holdApplicationUntilProxyStarts: true
+
+  observability:
+    # PodMonitors are rendered only when the Prometheus Operator CRD is installed in the cluster.
+    podMonitors: true
+    # Scrape interval for every PodMonitor. A Prometheus rate() needs at least four samples in
+    # its range, so the fitness tools' LATENCY_WINDOW must be at least four times this value.
+    scrapeInterval: 15s
+    # Alternative for a plain, annotation-based Prometheus with no Operator. Do NOT enable it
+    # together with PodMonitors: it causes a second, service-unlabeled scrape.
+    prometheusAnnotations: false
+    # Collects the istio-proxy sidecars' /stats/prometheus so the runtime-flow fitness functions
+    # (istio_requests_total, istio_tcp_connections_opened_total) have data to read.
+    istioProxyPodMonitor: true
+    # The Grafana dashboard ConfigMap (label grafana_dashboard: "1") the Grafana sidecar imports.
+    dashboard: true
+    tracing:
+      enabled: true
+      # OTLP/HTTP base URL of the in-cluster Tempo. Python gets it as OTEL_EXPORTER_OTLP_ENDPOINT
+      # (the SDK appends /v1/traces); Java gets the full /v1/traces path in
+      # MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT (the Spring Boot 4.x key).
+      otlpEndpoint: http://tempo.observability:4318
+      samplingProbability: "1.0"
+
+# ---- subcharts (override per name, e.g. --set assignment-service.replicaCount=2) ----------------
+customer-db:
+  enabled: true
+ticketing-db:
+  enabled: true
+rabbitmq:
+  enabled: true
+registration-service:
+  enabled: true
+profile-service:
+  enabled: true
+ticket-creation-service:
+  enabled: true
+assignment-service:
+  enabled: true
+notification-service:
+  enabled: true
+ticket-completion-service:
+  enabled: true
+customer-web:
+  enabled: true
+iphone-web:
+  enabled: true

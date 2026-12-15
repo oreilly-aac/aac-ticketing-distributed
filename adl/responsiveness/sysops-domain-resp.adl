@@ -1,0 +1,4 @@
+DEFINE SYSTEM Sysops Squad D AS sysops-d
+    DEFINE CAPABILITY Responsiveness AS p95 < 15ms FOR SysopsNS.Customer
+
+ASSERT(Responsiveness capabilities are at or below threshold)

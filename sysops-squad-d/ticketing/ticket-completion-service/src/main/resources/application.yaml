@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: ticket-completion-service
+  datasource:
+    # DB_URL is the one uniform, language-agnostic database variable every service publishes
+    # (postgresql://host:5432/db). The JDBC driver just needs the jdbc: prefix in front of it.
+    url: jdbc:${DB_URL:postgresql://localhost:5432/ticketing}
+    username: ${DB_USER:ticketing}
+    password: ${DB_PASSWORD:ticketing}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  # Metrics leave through the Prometheus scrape, not OTLP push.
+  otlp:
+    metrics:
+      export:
+        enabled: false
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+  # The OTLP endpoint is supplied by the Deployment as the Spring Boot 4.x environment variable
+  # MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT (the full .../v1/traces path). When it
+  # is unset no exporter is created and tracing is a no-op.
+
+logging:
+  level:
+    com.sysops: INFO

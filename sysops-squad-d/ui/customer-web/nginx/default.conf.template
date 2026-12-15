@@ -1,0 +1,68 @@
+# customer-web: static files plus a same-origin reverse proxy to the domain services.
+# The browser only ever calls this origin; /svc/<service>/... is forwarded over cluster DNS.
+# SYSOPS_DNS_RESOLVER and SYSOPS_SVC_DOMAIN are derived at container start from the pod's own
+# /etc/resolv.conf (see 10-sysops-dns.envsh), which keeps this file namespace-agnostic.
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    resolver ${SYSOPS_DNS_RESOLVER} valid=10s ipv6=off;
+
+    # Cheap probe target for Kubernetes.
+    location = /actuator/health {
+        default_type application/json;
+        return 200 '{"status":"UP"}';
+    }
+
+    # Runtime config (theme, api base) is regenerated on every container start: never cache it.
+    location = /config.js {
+        add_header Cache-Control "no-store";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # ---- Customer domain (Python) --------------------------------------------------------
+    location /svc/registration/ {
+        set $upstream registration-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/registration/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+    location /svc/profile/ {
+        set $upstream profile-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/profile/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+    location /svc/ticket-creation/ {
+        set $upstream ticket-creation-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/ticket-creation/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+
+    # ---- Ticketing domain (Java) ---------------------------------------------------------
+    location /svc/assignment/ {
+        set $upstream assignment-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/assignment/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+    location /svc/notification/ {
+        set $upstream notification-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/notification/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+    location /svc/ticket-completion/ {
+        set $upstream ticket-completion-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/ticket-completion/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+}

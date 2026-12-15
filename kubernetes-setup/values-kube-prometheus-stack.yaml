@@ -1,0 +1,21 @@
+# kube-prometheus-stack values that Sysops Squad D assumes.
+#
+#   helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
+#     -n observability --create-namespace -f values-kube-prometheus-stack.yaml
+#
+# The Prometheus Operator must pick up PodMonitors from OTHER namespaces (the chart ships
+# them in sysops-d), and the Grafana sidecars must import dashboards from every namespace
+# and file them by the grafana_folder annotation.
+prometheus:
+  prometheusSpec:
+    podMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+grafana:
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+    datasources:
+      searchNamespace: ALL

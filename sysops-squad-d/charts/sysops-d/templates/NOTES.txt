@@ -1,0 +1,17 @@
+Sysops Squad D is installing into namespace {{ .Release.Namespace }} (release {{ .Release.Name }}).
+
+Images: registry "{{ .Values.global.image.registry }}" tag "{{ .Values.global.image.tag }}" ({{ .Values.global.image.pullPolicy }}).
+UI theme default: {{ .Values.global.ui.theme }}.
+
+Watch the pods come up:
+  kubectl -n {{ .Release.Namespace }} get pods -w
+
+Reach the UIs (one port-forward per UI, nothing else; each proxies its own API calls):
+  kubectl -n {{ .Release.Namespace }} port-forward svc/customer-web 8081:8080   # http://localhost:8081
+  kubectl -n {{ .Release.Namespace }} port-forward svc/iphone-web   8082:8080   # http://localhost:8082
+
+Walk the ticket lifecycle from a shell:
+  scripts/walk-ticket-lifecycle.sh
+
+PodMonitors rendered: {{ if and .Values.global.observability.podMonitors (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1/PodMonitor") }}yes{{ else }}no (Prometheus Operator CRD not found or disabled){{ end }}.
+Traces export to: {{ if .Values.global.observability.tracing.enabled }}{{ .Values.global.observability.tracing.otlpEndpoint }}{{ else }}disabled{{ end }}.

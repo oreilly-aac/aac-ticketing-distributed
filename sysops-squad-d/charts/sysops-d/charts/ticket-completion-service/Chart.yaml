@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ticket-completion-service
+description: "Ticketing domain (Java): marks tickets COMPLETE and frees the expert (synchronous API)."
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

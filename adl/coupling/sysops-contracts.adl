@@ -1,0 +1,20 @@
+DESCRIPTION Contract abstraction of each channel a quantum publishes
+DESCRIPTION Read with sysops-static-quantum.adl to compute pain distance (DP).
+DESCRIPTION
+DESCRIPTION A channel's contract abstraction cannot be observed from a running cluster.
+DESCRIPTION No metric or trace reveals whether an event schema is versioned or whether
+DESCRIPTION a compatibility policy stands behind it. It is declared here so a fitness
+DESCRIPTION function can hold the system to the claim rather than infer one.
+DESCRIPTION
+DESCRIPTION Only the class is declared. Which quantum publishes a channel IS observable,
+DESCRIPTION from the broker and the deployed configuration, so it is not restated here.
+NAMESPACE SysopsNS
+
+DEFINE SYSTEM Sysops Squad D AS sysops-d
+
+  DEFINE CAPABILITY Contract Abstraction AS unversioned-event FOR ticket.created
+  DEFINE CAPABILITY Contract Abstraction AS unversioned-event FOR expert.assigned
+  DEFINE CAPABILITY Contract Abstraction AS shared-database FOR ticketing-db
+
+ASSERT(Every published channel declares a Contract Abstraction capability)
+ASSERT(No quantum publishes a shared-database channel)

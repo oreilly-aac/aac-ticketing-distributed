@@ -1,0 +1,24 @@
+# registration-service: Customer domain (Python): registers customers in customer-db.
+enabled: true
+name: registration-service
+domain: customer
+quantum: customer
+language: python
+# The domain database this service reaches (key into global.databases). This is the value the
+# data-ownership fitness function checks against the ADL through the DB_URL env var.
+database: customer
+# Whether the service connects to the message broker.
+broker: false
+image:
+  repository: local/registration-service
+  # Empty: use global.image.tag.
+  tag: ""
+replicaCount: 1
+metricsPath: /actuator/prometheus
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
+extraEnv: []

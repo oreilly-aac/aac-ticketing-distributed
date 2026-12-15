@@ -1,0 +1,24 @@
+# assignment-service: Ticketing domain (Java): consumes ticket.created, assigns an expert, publishes expert.assigned.
+enabled: true
+name: assignment-service
+domain: ticketing
+quantum: ticketing
+language: java
+# The domain database this service reaches (key into global.databases). This is the value the
+# data-ownership fitness function checks against the ADL through the DB_URL env var.
+database: ticketing
+# Whether the service connects to the message broker.
+broker: true
+image:
+  repository: local/assignment-service
+  # Empty: use global.image.tag.
+  tag: ""
+replicaCount: 1
+metricsPath: /actuator/prometheus
+resources:
+  requests:
+    cpu: 100m
+    memory: 384Mi
+  limits:
+    memory: 768Mi
+extraEnv: []

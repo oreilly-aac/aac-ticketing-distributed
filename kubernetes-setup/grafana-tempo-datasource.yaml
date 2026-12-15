@@ -1,0 +1,35 @@
+# One-time, cluster-wide Grafana -> Tempo datasource.
+#
+# This is a CLUSTER resource, not an app resource - one Tempo datasource serves every
+# app that exports traces. The app Helm chart deliberately does NOT ship it, because two
+# app instances would each try to create a "Tempo" datasource and collide.
+#
+# The kube-prometheus-stack Grafana runs a sidecar that watches ALL namespaces for
+# ConfigMaps labeled grafana_datasource and provisions them into Grafana. Applying this
+# once makes Explore -> Tempo work and lets the Sysops dashboard's trace links resolve.
+#
+#   kubectl apply -f grafana-tempo-datasource.yaml
+#
+# Adjust the namespace and the Tempo service URL if your stack differs. Port 3200 is the
+# Tempo query API (NOT 4317/4318, which are OTLP ingest and are not queryable by Grafana).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempo-datasource
+  namespace: observability
+  labels:
+    grafana_datasource: "1"
+data:
+  tempo-datasource.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Tempo
+        type: tempo
+        uid: tempo
+        access: proxy
+        url: http://tempo.observability.svc.cluster.local:3200
+        editable: true
+        jsonData:
+          httpMethod: GET
+          nodeGraph:
+            enabled: true

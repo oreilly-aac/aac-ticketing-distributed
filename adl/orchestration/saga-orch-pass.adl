@@ -1,0 +1,8 @@
+DEFINE SAGA Ticket Assignment Saga AS
+    DEFINE COMMUNICATION SysopsNS.Creation Orchestrator TO SysopsNS.Ticket Creation as synchronous
+    DEFINE COMMUNICATION SysopsNS.Creation Orchestrator TO SysopsNS.Assignment as asynchronous
+    DEFINE COMMUNICATION SysopsNS.Creation Orchestrator TO SysopsNS.Notification as asynchronous
+    DEFINE COORDINATION Orchestration
+    DEFINE CONSISTENCY Eventual
+
+ASSERT(Service communication is exclusively between SysopsNS.Creation Orchestrator and other services)

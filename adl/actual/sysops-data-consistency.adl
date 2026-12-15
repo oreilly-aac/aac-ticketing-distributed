@@ -1,0 +1,7 @@
+DESCRIPTION Cross-database consistency between the Customer and Ticketing domains
+NAMESPACE SysopsNS
+DEFINE SYSTEM Sysops Squad D AS sysops-d
+  DEFINE DATABASE Customer Database AS customer-db
+  DEFINE DATABASE Ticketing Database AS ticketing-db
+
+ASSERT(Once the message broker is drained, the Customer Database and the Ticketing Database hold the same set of ticket keys)

@@ -1,0 +1,23 @@
+# customer-db: PostgreSQL for the Customer domain: database customer, role customer.
+enabled: true
+name: customer-db
+domain: customer
+quantum: customer
+# Key into global.databases (host, port, name, user, password).
+database: customer
+image:
+  repository: postgres
+  tag: 18-alpine
+  pullPolicy: IfNotPresent
+persistence:
+  # Off by default: a demo database on an emptyDir, fresh on every pod restart. Turn it on to
+  # keep data across restarts (needs a default StorageClass or storageClass below).
+  enabled: false
+  size: 1Gi
+  storageClass: ""
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 512Mi

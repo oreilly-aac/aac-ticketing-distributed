@@ -1,0 +1,5 @@
+DEFINE SYSTEM Sysops Squad D AS sysops-d
+    DEFINE CAPABILITY Responsiveness AS p95 < 15ms average FOR Ticket Creation Service
+    DEFINE CAPABILITY Scalability AS max 5000 concurrent users FOR Ticket Creation Service
+
+ASSERT(responsiveness always remains within 2 standard deviations from the mean at or below scalability capability)

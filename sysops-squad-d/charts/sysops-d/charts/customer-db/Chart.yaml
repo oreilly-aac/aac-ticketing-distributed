@@ -1,0 +1,6 @@
+apiVersion: v2
+name: customer-db
+description: "PostgreSQL for the Customer domain: database customer, role customer."
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

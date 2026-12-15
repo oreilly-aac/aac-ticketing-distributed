@@ -1,0 +1,45 @@
+apiVersion: v2
+name: sysops-d
+description: Sysops Squad D, a distributed trouble-ticket system (six services over two domains, two PostgreSQL databases, RabbitMQ, two SPAs).
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - sysops
+  - adl
+  - fitness-functions
+dependencies:
+  # Every subchart lives uncompressed under charts/; nothing is fetched from a repository.
+  - name: customer-db
+    version: 1.0.0
+    condition: customer-db.enabled
+  - name: ticketing-db
+    version: 1.0.0
+    condition: ticketing-db.enabled
+  - name: rabbitmq
+    version: 1.0.0
+    condition: rabbitmq.enabled
+  - name: registration-service
+    version: 1.0.0
+    condition: registration-service.enabled
+  - name: profile-service
+    version: 1.0.0
+    condition: profile-service.enabled
+  - name: ticket-creation-service
+    version: 1.0.0
+    condition: ticket-creation-service.enabled
+  - name: assignment-service
+    version: 1.0.0
+    condition: assignment-service.enabled
+  - name: notification-service
+    version: 1.0.0
+    condition: notification-service.enabled
+  - name: ticket-completion-service
+    version: 1.0.0
+    condition: ticket-completion-service.enabled
+  - name: customer-web
+    version: 1.0.0
+    condition: customer-web.enabled
+  - name: iphone-web
+    version: 1.0.0
+    condition: iphone-web.enabled

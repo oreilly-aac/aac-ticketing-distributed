@@ -1,0 +1,14 @@
+# rabbitmq: shared infrastructure, not a domain database. It is a demo queue: single replica,
+# emptyDir storage, cheap tcpSocket probes.
+enabled: true
+name: rabbitmq
+image:
+  repository: rabbitmq
+  tag: 4.3-management-alpine
+  pullPolicy: IfNotPresent
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 768Mi

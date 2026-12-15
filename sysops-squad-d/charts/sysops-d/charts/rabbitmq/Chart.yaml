@@ -1,0 +1,6 @@
+apiVersion: v2
+name: rabbitmq
+description: RabbitMQ, the shared message broker that carries the Ticket Assignment Saga's messages between the two domains.
+type: application
+version: 1.0.0
+appVersion: "4.3"

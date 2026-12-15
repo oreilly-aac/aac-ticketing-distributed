@@ -1,0 +1,21 @@
+{{- /*
+The Grafana dashboard, shipped as a ConfigMap the kube-prometheus-stack Grafana sidecar imports
+(label grafana_dashboard: "1"). The sidecar must watch this namespace (searchNamespace ALL) and
+honours the grafana_folder annotation only when folderAnnotation is configured on it.
+The Grafana -> Tempo datasource is a one-time cluster resource (port 3200), not shipped here.
+*/ -}}
+{{- if .Values.global.observability.dashboard }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-grafana-dashboard
+  labels:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/part-of: sysops-d
+    grafana_dashboard: "1"
+  annotations:
+    grafana_folder: "Sysops Squad D"
+data:
+  sysops-d-service-red.json: |-
+{{ .Files.Get "dashboards/sysops-d-service-red.json" | indent 4 }}
+{{- end }}

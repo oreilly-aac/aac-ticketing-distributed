@@ -1,0 +1,28 @@
+[project]
+name = "profile-service"
+version = "1.0.0"
+description = "Sysops Squad D profile-service (Customer domain): list and update customer profiles in customer-db."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.141.1",
+    "uvicorn==0.52.4",
+    "psycopg[binary,pool]==3.3.5",
+    "prometheus-client==0.26.0",
+    "opentelemetry-sdk==1.44.0",
+    "opentelemetry-exporter-otlp-proto-http==1.44.0",
+    "opentelemetry-instrumentation-fastapi==0.65b0",
+    "opentelemetry-instrumentation-psycopg==0.65b0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1", "httpx==0.28.1"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/profile_service"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

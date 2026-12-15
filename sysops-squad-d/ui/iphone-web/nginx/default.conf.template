@@ -1,0 +1,39 @@
+# iphone-web: the expert handset SPA plus a same-origin reverse proxy to the two Ticketing
+# services it needs. SYSOPS_DNS_RESOLVER and SYSOPS_SVC_DOMAIN come from the pod's own
+# /etc/resolv.conf (see 10-sysops-dns.envsh), so this file is namespace-agnostic.
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    resolver ${SYSOPS_DNS_RESOLVER} valid=10s ipv6=off;
+
+    location = /actuator/health {
+        default_type application/json;
+        return 200 '{"status":"UP"}';
+    }
+
+    location = /config.js {
+        add_header Cache-Control "no-store";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # ---- Ticketing domain (Java) ---------------------------------------------------------
+    location /svc/ticket-completion/ {
+        set $upstream ticket-completion-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/ticket-completion/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+    location /svc/assignment/ {
+        set $upstream assignment-service.${SYSOPS_SVC_DOMAIN}:8080;
+        rewrite ^/svc/assignment/(.*)$ /$1 break;
+        proxy_pass http://$upstream;
+        include /etc/nginx/sysops-proxy.conf;
+    }
+}

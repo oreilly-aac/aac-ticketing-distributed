@@ -1,0 +1,96 @@
+{{- $b := .Values.global.broker }}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $b.host }}-credentials
+  labels:
+    {{- include "sysops.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  username: {{ $b.user | quote }}
+  password: {{ $b.password | quote }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $b.host }}
+  labels:
+    {{- include "sysops.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "sysops.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: tcp-amqp
+      port: {{ $b.port }}
+      targetPort: amqp
+      protocol: TCP
+    - name: http-management
+      port: 15672
+      targetPort: management
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    {{- include "sysops.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "sysops.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "sysops.podLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: amqp
+              containerPort: 5672
+              protocol: TCP
+            - name: management
+              containerPort: 15672
+              protocol: TCP
+          env:
+            - name: RABBITMQ_DEFAULT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $b.host }}-credentials
+                  key: username
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $b.host }}-credentials
+                  key: password
+          # Cheap probes on the AMQP port. Never an exec probe into rabbitmq-diagnostics: that
+          # starts a second Erlang runtime per probe and routinely exceeds the 1s default timeout,
+          # so the liveness probe would restart a broker that was healthy the whole time.
+          startupProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: amqp
+            periodSeconds: 20
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/rabbitmq
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: data
+          emptyDir: {}

@@ -1,0 +1,20 @@
+DESCRIPTION Define Service and Database Relationships
+NAMESPACE SysopsNS
+CATEGORY Data
+DEFINE SYSTEM Sysops Squad D AS sysops-d
+ DEFINE DATABASE Customer Database AS customer-db
+  DEFINE DATABASE Ticketing Database AS ticketing-db
+
+  DEFINE DOMAIN Customer AS customer
+    DEFINE SERVICE Registration AS registration-service
+    DEFINE SERVICE Profile AS profile-service
+    DEFINE SERVICE Ticket Creation AS ticket-creation-service
+    DEFINE SERVICE Creation Orchestrator AS creation-orchestrator
+
+  DEFINE DOMAIN Ticketing AS ticketing
+    DEFINE SERVICE Assignment AS assignment-service
+    DEFINE SERVICE Notification AS notification-service
+    DEFINE SERVICE Ticket Completion AS ticket-completion-service
+
+ASSERT(Customer Database is only accessed by Customer Domain Services)
+ASSERT(Ticketing Database is only accessed by Ticketing Domain Services)

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: iphone-web
+description: The expert handset (iPhone) SPA behind its own nginx reverse proxy.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

@@ -1,0 +1,12 @@
+# build output
+target/
+**/target/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.class
+# os / editor
+.DS_Store
+*.swp
+__pycache__/

@@ -1,0 +1,5 @@
+DEFINE SYSTEM Sysops Squad D AS sysops-d
+    DEFINE CAPABILITY Responsiveness AS p95 <10ms FOR post /api/ticket
+    DEFINE CAPABILITY Responsiveness AS p95 <10ms FOR get /api/ticket
+
+ASSERT(Responsiveness capabilities are at or below threshold)

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ticketing-db
+description: "PostgreSQL for the Ticketing domain: database ticketing, role ticketing."
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

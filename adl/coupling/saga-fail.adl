@@ -1,0 +1,7 @@
+DEFINE SAGA Ticket Assignment Saga AS
+    DEFINE COMMUNICATION SysopsNS.Ticket Creation TO SysopsNS.Assignment AS synchronous
+    DEFINE COMMUNICATION SysopsNS.Assignment TO SysopsNS.Notification AS asynchronous
+    DEFINE COORDINATION Choreography
+    DEFINE CONSISTENCY Eventual
+    
+ASSERT(Communication between services adheres to the defined communication declarations)

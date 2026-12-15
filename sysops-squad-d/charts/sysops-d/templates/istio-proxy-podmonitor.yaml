@@ -1,0 +1,41 @@
+{{- /*
+Scrapes the istio-proxy sidecar of every pod in this release, so Prometheus holds the mesh
+telemetry (istio_requests_total, istio_tcp_connections_opened_total) the runtime-flow fitness
+functions read. Sidecar metrics do NOT reach a stock kube-prometheus-stack on their own.
+
+Deliberately no `targetPort: 15020`: the Operator resolves targetPort against ports DECLARED in
+the pod spec, and an injected istio-proxy declares only 15090, so such a PodMonitor exists,
+reads correctly, and scrapes nothing. The address is built from the pod IP instead.
+*/ -}}
+{{- if and .Values.global.observability.istioProxyPodMonitor .Values.global.observability.podMonitors (.Capabilities.APIVersions.Has "monitoring.coreos.com/v1/PodMonitor") }}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ .Release.Name }}-istio-proxy
+  labels:
+    app.kubernetes.io/name: istio-proxy-metrics
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/part-of: sysops-d
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/part-of: sysops-d
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace }}
+  podMetricsEndpoints:
+    - path: /stats/prometheus
+      interval: {{ .Values.global.observability.scrapeInterval }}
+      relabelings:
+        - action: keep
+          sourceLabels: [__meta_kubernetes_pod_container_name]
+          regex: istio-proxy
+        - action: replace
+          sourceLabels: [__meta_kubernetes_pod_ip]
+          targetLabel: __address__
+          replacement: "$1:15020"
+        - action: replace
+          sourceLabels: [__meta_kubernetes_pod_label_app_kubernetes_io_name]
+          targetLabel: service
+{{- end }}

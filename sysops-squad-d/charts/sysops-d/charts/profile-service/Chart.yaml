@@ -1,0 +1,6 @@
+apiVersion: v2
+name: profile-service
+description: "Customer domain (Python): lists and updates customer profiles in customer-db."
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
